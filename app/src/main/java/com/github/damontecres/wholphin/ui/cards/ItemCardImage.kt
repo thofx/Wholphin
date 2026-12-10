@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.tv.material3.MaterialTheme
+import androidx.tv.material3.ProvideTextStyle
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import com.github.damontecres.wholphin.R
@@ -36,6 +37,7 @@ import com.github.damontecres.wholphin.preferences.WatchedIndicatorType
 import com.github.damontecres.wholphin.ui.AppColors
 import com.github.damontecres.wholphin.ui.FontAwesome
 import com.github.damontecres.wholphin.ui.LocalImageUrlService
+import com.github.damontecres.wholphin.ui.components.SimpleStarRating
 import com.github.damontecres.wholphin.ui.gt
 import com.github.damontecres.wholphin.ui.isNotNullOrBlank
 import com.github.damontecres.wholphin.ui.logCoilError
@@ -64,6 +66,7 @@ fun ItemCardImage(
     contentScale: ContentScale = ContentScale.Fit,
     fillWidth: Int? = null,
     fillHeight: Int? = null,
+    communityRating: Float? = null,
 ) {
     val imageUrlService = LocalImageUrlService.current
     val imageUrl =
@@ -92,6 +95,7 @@ fun ItemCardImage(
         modifier = modifier,
         useFallbackText = useFallbackText,
         contentScale = contentScale,
+        communityRating = communityRating,
     )
 }
 
@@ -109,6 +113,7 @@ fun ItemCardImage(
     modifier: Modifier = Modifier,
     useFallbackText: Boolean = true,
     contentScale: ContentScale = ContentScale.Fit,
+    communityRating: Float? = null,
     fallback: @Composable BoxScope.() -> Unit = {
         ItemCardImageFallback(
             name = name,
@@ -148,6 +153,7 @@ fun ItemCardImage(
                 watchedPercent = watchedPercent,
                 numberOfVersions = numberOfVersions,
                 modifier = Modifier,
+                communityRating = communityRating,
             )
         }
     }
@@ -205,6 +211,7 @@ fun ItemCardImageOverlay(
     watchedPercent: Double?,
     numberOfVersions: Int,
     modifier: Modifier = Modifier,
+    communityRating: Float? = null,
 ) {
     val ic = LocalInterfaceCustomization.current
     Box(modifier = modifier.fillMaxSize()) {
@@ -216,6 +223,21 @@ fun ItemCardImageOverlay(
                     .align(Alignment.TopStart)
                     .padding(4.dp),
         ) {
+            // Rating first so it lines up across the grid; watched state stays in the top end corner
+            if (communityRating != null && communityRating > 0f) {
+                Box(
+                    modifier =
+                        Modifier
+                            .background(
+                                AppColors.TransparentBlack50,
+                                shape = RoundedCornerShape(25),
+                            ),
+                ) {
+                    ProvideTextStyle(MaterialTheme.typography.bodyMedium) {
+                        SimpleStarRating(communityRating, Modifier.padding(4.dp))
+                    }
+                }
+            }
             if (numberOfVersions > 1 && ic.versionsIndicator) {
                 Box(
                     modifier =

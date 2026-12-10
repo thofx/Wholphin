@@ -31,7 +31,9 @@ import com.github.damontecres.wholphin.data.model.BaseItem
 import com.github.damontecres.wholphin.ui.AspectRatios
 import com.github.damontecres.wholphin.ui.components.ViewOptionImageType
 import com.github.damontecres.wholphin.ui.enableMarquee
+import com.github.damontecres.wholphin.ui.main.nova.NOVA_HOME_ENABLED
 import kotlinx.coroutines.delay
+import org.jellyfin.sdk.model.api.BaseItemKind
 
 /**
  * Card for use in [com.github.damontecres.wholphin.ui.detail.CardGrid]
@@ -97,6 +99,11 @@ fun GridCard(
                 contentScale = imageContentScale,
                 fillWidth = fillWidth,
                 fillHeight = fillHeight,
+                // Nova: community rating in the top start corner of movie and series posters
+                communityRating =
+                    dto?.communityRating?.takeIf {
+                        NOVA_HOME_ENABLED && (item?.type == BaseItemKind.MOVIE || item?.type == BaseItemKind.SERIES)
+                    },
                 modifier =
                     Modifier
                         .fillMaxWidth()
